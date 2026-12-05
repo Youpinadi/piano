@@ -58,7 +58,14 @@ const MELODIES = [
     scoreSong('grieg'),
     scoreSong('chanson-francaise'),
     scoreSong('gnossienne'),
+    scoreSong('marche-turque'),
+    scoreSong('entertainer'),
+    scoreSong('maple-leaf'),
+    scoreSong('valse-minute'),
+    scoreSong('fantaisie-impromptu'),
+    scoreSong('toccata'),
     typeof RUSH_E !== 'undefined' ? makeSong('rush-e', RUSH_E) : null,
+    typeof FAIRY_TAIL !== 'undefined' ? makeSong('fairy-tail', FAIRY_TAIL) : null,
 ].filter(Boolean);
 
 if (typeof module !== 'undefined') module.exports = { MELODIES };
