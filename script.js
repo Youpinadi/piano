@@ -162,14 +162,18 @@
     const startHint = document.getElementById('start-hint');
     const coarse = matchMedia('(pointer: coarse)').matches;
     startHint.textContent = coarse ? '🔇 Touche l\'écran pour le son' : '🔇 Clique pour activer le son';
+    // On phones the browser only grants sound when the finger is lifted (touchend /
+    // pointerup / click), not on touch-down: listen to all of them until it works.
+    const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
     const enableSound = () => {
         audio.unlock();
-        startHint.classList.remove('show');
-        removeEventListener('pointerdown', enableSound, true);
-        removeEventListener('keydown', enableSound, true);
+        setTimeout(() => {
+            if (!audio.running) return;   // not accepted yet: wait for the next gesture
+            startHint.classList.remove('show');
+            for (const g of GESTURES) removeEventListener(g, enableSound, true);
+        }, 150);
     };
-    addEventListener('pointerdown', enableSound, true);
-    addEventListener('keydown', enableSound, true);
+    for (const g of GESTURES) addEventListener(g, enableSound, true);
     Promise.race([audio.ready, new Promise(r => setTimeout(r, 10000))]).then(async () => {
         if (player.playing) return;   // the user already started something
         try {
