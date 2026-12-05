@@ -490,3 +490,8 @@ body.keyboard-hidden .piano-wrap * {
         opacity: 0.7;
     }
 }
+
+/* The back link stays fully visible, even when the interface is hidden */
+body.ui-hidden .back-link {
+    opacity: 1;
+}
