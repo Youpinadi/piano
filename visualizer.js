@@ -12,7 +12,7 @@
  *
  * Look: every burst uses an iridescent gradient (magenta→cyan, gold→rose…),
  * a fan of sparks flying upwards, then two waves of shimmering glitter.
- * Only once every 6–12 seconds, and only while music is playing.
+ * Every 2–4 seconds (often two or three at once), only while music is playing.
  */
 class MusicVisualizer {
     // Iridescent gradients: [start hue, end hue] (hues may go past 1, they wrap)
@@ -65,7 +65,7 @@ class MusicVisualizer {
         // ...and, from time to time, one of your bass notes launches a rocket.
         if (this.time >= this.nextEvent && !this.rockets.some(r => r.live && !r.burst)) {
             this._launch({ midi, power: 0.5 + 0.5 * velocity, duration: 2.2, live: true });
-            this.nextEvent = this.time + 6 + Math.random() * 6;
+            this.nextEvent = this.time + 2 + Math.random() * 2;
         }
     }
 
@@ -134,11 +134,12 @@ class MusicVisualizer {
                     duration: acc.time - now,
                     burstAt: acc.time,
                 });
-                // Sometimes a second one on the same bass note
-                if (Math.random() < 0.25) {
-                    this._launch({ midi: 21 + Math.random() * 87, power: 0.6, duration: acc.time - now, burstAt: acc.time });
+                // Often a second (and sometimes a third) one on the same bass note
+                const extra = (Math.random() < 0.6 ? 1 : 0) + (Math.random() < 0.3 ? 1 : 0);
+                for (let k = 0; k < extra; k++) {
+                    this._launch({ midi: 21 + Math.random() * 87, power: 0.6 + 0.2 * Math.random(), duration: acc.time - now, burstAt: acc.time });
                 }
-                this.nextEvent = this.time + (acc.time - now) + 5 + Math.random() * 6;
+                this.nextEvent = this.time + 1.5 + Math.random() * 2;
             } else {
                 this.nextEvent = this.time + 0.4;   // look again shortly
             }

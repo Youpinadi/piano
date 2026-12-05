@@ -289,7 +289,7 @@ class Piano {
 
     /** Called every frame. */
     update(dt) {
-        this.splatBudget = { burst: 14, hold: 24 };   // max smoke splats per frame
+        this.splatBudget = { burst: 18, hold: 32 };   // max smoke splats per frame
         // The whole palette turns: one full turn of the colour wheel in ~20 s.
         this.hueShift = (this.hueShift + dt / 20) % 1;
         for (const [midi, info] of this.active) {
@@ -316,9 +316,9 @@ class Piano {
         const info = this.active.get(midi);
         const [cr, cg, cb] = FluidSim.hsv(this.noteHue(midi, info?.age ?? 0, info?.offset ?? 0), 0.9, 1);
 
-        const radius = Math.max(r.width, 14) * (burst ? 0.55 : 0.32);
-        const amount = burst ? 0.9 * intensity : 0.16 * intensity;
-        const vy = burst ? 420 * intensity : 45 * intensity;
+        const radius = Math.max(r.width, 14) * (burst ? 0.65 : 0.4);
+        const amount = burst ? 1.35 * intensity : 0.26 * intensity;
+        const vy = burst ? 520 * intensity : 60 * intensity;
         const vx = (Math.random() - 0.5) * (burst ? 120 : 30);
 
         this.fluid.splat(x, y, vx, vy, [cr * amount, cg * amount, cb * amount], radius);
