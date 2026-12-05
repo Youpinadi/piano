@@ -58,11 +58,8 @@
         const label = hidden ? "Afficher l'interface (Échap)" : "Masquer l'interface (Échap)";
         uiToggle.title = label;
         uiToggle.setAttribute('aria-label', label);
-        try { localStorage.setItem('fluidPiano.uiHidden', hidden ? '1' : '0'); } catch (_) { }
     };
-    let storedHidden = false;
-    try { storedHidden = localStorage.getItem('fluidPiano.uiHidden') === '1'; } catch (_) { }
-    setUiHidden(storedHidden);
+    setUiHidden(true);   // every visit starts in full-screen "show" mode
     uiToggle.addEventListener('click', () => {
         setUiHidden(!document.body.classList.contains('ui-hidden'));
         uiToggle.blur();   // keep Space for the sustain pedal
@@ -75,11 +72,8 @@
         const label = hidden ? 'Afficher le clavier (Entrée)' : 'Masquer le clavier (Entrée)';
         kbToggle.title = label;
         kbToggle.setAttribute('aria-label', label);
-        try { localStorage.setItem('fluidPiano.keyboardHidden', hidden ? '1' : '0'); } catch (_) { }
     };
-    let storedKb = false;
-    try { storedKb = localStorage.getItem('fluidPiano.keyboardHidden') === '1'; } catch (_) { }
-    setKeyboardHidden(storedKb);
+    setKeyboardHidden(true);
     kbToggle.addEventListener('click', () => {
         setKeyboardHidden(!document.body.classList.contains('keyboard-hidden'));
         kbToggle.blur();
@@ -161,6 +155,44 @@
         if (player.playing) { audio.unlock(); player.play(selected()); }
         select.blur();
     });
+    // Autoplay the default song (first in the list) as soon as the piano is loaded.
+    // Browsers only allow sound after a user gesture: if it is blocked, a hint asks
+    // for one tap / key press anywhere, and the song starts right then.
+    const startHint = document.getElementById('start-hint');
+    if (!matchMedia('(pointer: coarse)').matches) startHint.textContent = 'Clique ou appuie sur une touche pour lancer la musique';
+    let autoStarted = false;
+    const autoStart = () => {
+        if (autoStarted) return;
+        autoStarted = true;
+        startHint.classList.remove('show');
+        removeEventListener('pointerdown', onGesture, true);
+        removeEventListener('keydown', onGesture, true);
+        audio.unlock();
+        if (!player.playing) player.play(selected());
+    };
+    const onGesture = (e) => {
+        if (e.type === 'keydown' && ['Escape', 'Enter', 'NumpadEnter', 'Tab'].includes(e.code)) return;
+        if (e.target.closest?.('button, select, input, a')) {   // using the interface: just unlock
+            audio.unlock();
+            autoStarted = true;
+            startHint.classList.remove('show');
+            return;
+        }
+        autoStart();
+    };
+    addEventListener('pointerdown', onGesture, true);
+    addEventListener('keydown', onGesture, true);
+    Promise.race([audio.ready, new Promise(r => setTimeout(r, 10000))]).then(async () => {
+        if (autoStarted) return;
+        try {
+            audio.unlock();   // allowed without a gesture on some browsers / returning visitors
+            await Promise.race([audio.ctx.resume(), new Promise(r => setTimeout(r, 400))]);
+        } catch (_) { }
+        if (autoStarted) return;
+        if (audio.ctx?.state === 'running') autoStart();
+        else startHint.classList.add('show');
+    });
+
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) player.stop();
     });

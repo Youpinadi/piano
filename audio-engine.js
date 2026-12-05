@@ -29,6 +29,8 @@ class AudioEngine {
         this.releaseNoises = new Map();// midi -> { buffer, offset }
         this.pedalNoises = {};         // name -> { buffer, offset }
         this.onstatus = null;
+        // Resolves once the first velocity layer is decoded (enough to play a song)
+        this.ready = new Promise((resolve) => { this._markReady = resolve; });
         this._loadPacks();
     }
 
@@ -54,7 +56,9 @@ class AudioEngine {
                 console.warn('Piano samples', packs[i], 'failed:', err);
             }
             this._status(`Chargement du piano… ${i + 1}/${total}`);
+            this._markReady();
         }
+        this._markReady();
 
         const n = this.layers.size;
         this._status(n

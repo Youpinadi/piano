@@ -432,3 +432,34 @@ body.keyboard-hidden .piano-wrap {
 body.keyboard-hidden .piano-wrap * {
     pointer-events: none;
 }
+
+/* ---------- Autoplay hint (when the browser blocks sound until a gesture) ---------- */
+
+.start-hint {
+    position: fixed;
+    left: 50%;
+    top: 42%;
+    z-index: 4;
+    transform: translate(-50%, -50%);
+    padding: 0.7rem 1.3rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(15, 15, 25, 0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: rgba(255, 255, 255, 0.85);
+    font: 500 1rem/1.2 system-ui, sans-serif;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 500ms;
+}
+
+.start-hint.show {
+    opacity: 1;
+    animation: hint-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes hint-pulse {
+    50% { opacity: 0.55; }
+}
