@@ -312,7 +312,7 @@ class Piano {
 
         const r = el.getBoundingClientRect();
         const x = r.left + r.width / 2;
-        const y = r.top;
+        const y = Math.min(r.top, window.innerHeight - 2);   // keyboard hidden: bottom of the screen
         const info = this.active.get(midi);
         const [cr, cg, cb] = FluidSim.hsv(this.noteHue(midi, info?.age ?? 0, info?.offset ?? 0), 0.9, 1);
 

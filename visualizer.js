@@ -90,7 +90,7 @@ class MusicVisualizer {
     /** Space available for effects (above the keyboard), in px. */
     _sky() {
         const top = this.piano.container.getBoundingClientRect().top;
-        return { w: window.innerWidth, top: Math.max(120, top) };
+        return { w: window.innerWidth, top: Math.max(120, Math.min(top, window.innerHeight)) };
     }
 
     update(dt) {

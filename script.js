@@ -67,7 +67,30 @@
         setUiHidden(!document.body.classList.contains('ui-hidden'));
         uiToggle.blur();   // keep Space for the sustain pedal
     });
+    // Hide / show the keyboard (button or Enter). The smoke keeps rising from the
+    // bottom of the screen and you can still play with the computer keyboard.
+    const kbToggle = document.getElementById('kb-toggle');
+    const setKeyboardHidden = (hidden) => {
+        document.body.classList.toggle('keyboard-hidden', hidden);
+        const label = hidden ? 'Afficher le clavier (Entrée)' : 'Masquer le clavier (Entrée)';
+        kbToggle.title = label;
+        kbToggle.setAttribute('aria-label', label);
+        try { localStorage.setItem('fluidPiano.keyboardHidden', hidden ? '1' : '0'); } catch (_) { }
+    };
+    let storedKb = false;
+    try { storedKb = localStorage.getItem('fluidPiano.keyboardHidden') === '1'; } catch (_) { }
+    setKeyboardHidden(storedKb);
+    kbToggle.addEventListener('click', () => {
+        setKeyboardHidden(!document.body.classList.contains('keyboard-hidden'));
+        kbToggle.blur();
+    });
+
     window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && !['SELECT', 'BUTTON', 'INPUT'].includes(tag)) {
+            e.preventDefault();
+            setKeyboardHidden(!document.body.classList.contains('keyboard-hidden'));
+        }
         if (e.code === 'Escape' && !e.repeat) {
             document.activeElement?.blur?.();
             setUiHidden(!document.body.classList.contains('ui-hidden'));

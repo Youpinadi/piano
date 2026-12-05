@@ -402,3 +402,33 @@ body.dropping::after {
     font: 500 1.3rem/1.2 system-ui, sans-serif;
     pointer-events: none;
 }
+
+/* ---------- Hide the keyboard ---------- */
+
+.kb-toggle {
+    left: 3.25rem;    /* next to the interface toggle */
+}
+
+/* Hidden with the rest of the interface; the eye button brings it back */
+.kb-toggle .strike,
+body.ui-hidden .kb-toggle {
+    display: none;
+}
+
+body.keyboard-hidden .kb-toggle .strike {
+    display: inline;
+}
+
+.piano-wrap {
+    transition: transform 450ms cubic-bezier(0.4, 0, 0.2, 1), opacity 450ms;
+}
+
+body.keyboard-hidden .piano-wrap {
+    transform: translateY(105%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.keyboard-hidden .piano-wrap * {
+    pointer-events: none;
+}
