@@ -163,8 +163,8 @@ body.no-fluid {
     text-align: right;
     line-height: 1.5;
     position: fixed;
-    top: 0.5rem;
-    right: 0.75rem;
+    top: calc(0.5rem + env(safe-area-inset-top));
+    right: calc(0.75rem + env(safe-area-inset-right));
     z-index: 1;
     font-size: 0.6rem;
     font-weight: 300;
@@ -185,8 +185,8 @@ body.no-fluid {
 
 .ui-toggle {
     position: fixed;
-    top: 0.75rem;
-    left: 0.75rem;
+    top: calc(0.75rem + env(safe-area-inset-top));      /* below the iPhone notch / status bar */
+    left: calc(0.75rem + env(safe-area-inset-left));
     z-index: 3;
     display: grid;
     place-items: center;
@@ -406,7 +406,7 @@ body.dropping::after {
 /* ---------- Hide the keyboard ---------- */
 
 .kb-toggle {
-    left: 3.25rem;    /* next to the interface toggle */
+    left: calc(3.25rem + env(safe-area-inset-left));    /* next to the interface toggle */
 }
 
 /* Hidden with the rest of the interface; the eye button brings it back */
@@ -463,4 +463,20 @@ body.keyboard-hidden .piano-wrap * {
 
 @keyframes hint-pulse {
     50% { opacity: 0.55; }
+}
+
+/* Touch screens: no hover, so keep the eye button clearly visible and easy to tap */
+@media (pointer: coarse) {
+    .ui-toggle {
+        width: 2.6rem;
+        height: 2.6rem;
+    }
+
+    .kb-toggle {
+        left: calc(3.9rem + env(safe-area-inset-left));
+    }
+
+    body.ui-hidden .ui-toggle {
+        opacity: 0.7;
+    }
 }
