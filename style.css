@@ -414,10 +414,6 @@ body.dropping::after {
     left: calc(5.75rem + env(safe-area-inset-left));
 }
 
-/* Hidden with the rest of the interface, like the keyboard toggle */
-body.ui-hidden .back-link {
-    display: none;
-}
 
 /* Hidden with the rest of the interface; the eye button brings it back */
 .kb-toggle .strike,
