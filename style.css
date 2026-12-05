@@ -405,8 +405,18 @@ body.dropping::after {
 
 /* ---------- Hide the keyboard ---------- */
 
+/* Top-left row: back to the homepage, interface toggle, keyboard toggle */
+#ui-toggle {
+    left: calc(3.25rem + env(safe-area-inset-left));
+}
+
 .kb-toggle {
-    left: calc(3.25rem + env(safe-area-inset-left));    /* next to the interface toggle */
+    left: calc(5.75rem + env(safe-area-inset-left));
+}
+
+/* Hidden with the rest of the interface, like the keyboard toggle */
+body.ui-hidden .back-link {
+    display: none;
 }
 
 /* Hidden with the rest of the interface; the eye button brings it back */
@@ -472,8 +482,12 @@ body.keyboard-hidden .piano-wrap * {
         height: 2.6rem;
     }
 
-    .kb-toggle {
+    #ui-toggle {
         left: calc(3.9rem + env(safe-area-inset-left));
+    }
+
+    .kb-toggle {
+        left: calc(7.05rem + env(safe-area-inset-left));
     }
 
     body.ui-hidden .ui-toggle {
