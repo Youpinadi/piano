@@ -29,6 +29,9 @@ class AudioEngine {
         this.releaseNoises = new Map();// midi -> { buffer, offset }
         this.pedalNoises = {};         // name -> { buffer, offset }
         this.onstatus = null;
+        // iPhone: declare the page as music playback before any audio is created,
+        // so the ring/silent switch doesn't mute it.
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) { }
         // Resolves once the first velocity layer is decoded (enough to play a song)
         this.ready = new Promise((resolve) => { this._markReady = resolve; });
         this._loadPacks();
