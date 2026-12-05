@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Fluid Piano</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <canvas id="fluid-canvas"></canvas>
+
+    <button class="ui-toggle" id="ui-toggle" type="button" title="Masquer l'interface (Échap)" aria-label="Masquer l'interface">
+        <svg class="icon-shown" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+        </svg>
+        <svg class="icon-hidden" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="M4 4l16 16" />
+        </svg>
+    </button>
+
+    <header class="top">
+        <h1 class="app-title">Fluid Piano</h1>
+        <p class="instructions" id="instructions">Mouse, touch or keyboard</p>
+        <div class="player">
+            <select id="song-select" aria-label="Mélodie"></select>
+            <button id="play-btn" type="button">▶ Jouer</button>
+            <span class="sep" aria-hidden="true"></span>
+            <select id="fluid-select" aria-label="Mode de fluide" title="Mode de fluide"></select>
+            <span class="sep" aria-hidden="true"></span>
+            <button id="import-btn" type="button" title="Jouer un fichier MIDI de ton ordinateur (ou glisse-le sur la page)">⤓ Importer un MIDI</button>
+            <input id="midi-file" type="file" accept=".mid,.midi,.kar,audio/midi,audio/x-midi" hidden>
+        </div>
+        <p class="sound-status" id="sound-status"></p>
+    </header>
+
+    <div class="credits">
+        <a href="https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html" target="_blank" rel="noopener">Piano : Salamander Grand Piano — Alexander Holm (CC-BY 3.0)</a><br>
+        <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Partitions : Mutopia Project (domaine public) · Canon : M. Fischer v. Mollard (CC-BY 4.0) · Gnossienne : K. Snortum (CC-BY-SA 4.0)</a>
+    </div>
+
+    <div class="piano-wrap">
+        <div class="piano" id="piano" role="group" aria-label="Piano keyboard"></div>
+    </div>
+
+    <script src="audio-engine.js" defer></script>
+    <script src="fluid-sim.js" defer></script>
+    <script src="visualizer.js" defer></script>
+    <script src="piano.js" defer></script>
+    <script src="player.js" defer></script>
+    <script src="canon-data.js" defer></script>
+    <script src="scores.js" defer></script>
+    <script src="rushe-data.js" defer></script>
+    <script src="melodies.js" defer></script>
+    <script src="midi-import.js" defer></script>
+    <script src="script.js" defer></script>
+</body>
+
+</html>
