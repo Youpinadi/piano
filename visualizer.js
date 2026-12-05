@@ -47,7 +47,7 @@ class MusicVisualizer {
     }
 
     _now() {
-        return this.audio.ctx ? this.audio.ctx.currentTime : this.time;
+        return this.audio.now ? this.audio.now() : this.time;
     }
 
     /** A note started (from the user or the melody player), at the moment it sounds. */

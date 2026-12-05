@@ -155,42 +155,29 @@
         if (player.playing) { audio.unlock(); player.play(selected()); }
         select.blur();
     });
-    // Autoplay the default song (first in the list) as soon as the piano is loaded.
-    // Browsers only allow sound after a user gesture: if it is blocked, a hint asks
-    // for one tap / key press anywhere, and the song starts right then.
+    // Autoplay: the default song (first in the list) starts on its own as soon as
+    // the piano is loaded. Browsers forbid sound before a user gesture, so it may
+    // start silent (keys, smoke and fireworks only); the first click / tap / key
+    // turns the sound on, right where the song is.
     const startHint = document.getElementById('start-hint');
-    if (!matchMedia('(pointer: coarse)').matches) startHint.textContent = 'Clique ou appuie sur une touche pour lancer la musique';
-    let autoStarted = false;
-    const autoStart = () => {
-        if (autoStarted) return;
-        autoStarted = true;
-        startHint.classList.remove('show');
-        removeEventListener('pointerdown', onGesture, true);
-        removeEventListener('keydown', onGesture, true);
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    startHint.textContent = coarse ? '🔇 Touche l\'écran pour le son' : '🔇 Clique pour activer le son';
+    const enableSound = () => {
         audio.unlock();
-        if (!player.playing) player.play(selected());
+        startHint.classList.remove('show');
+        removeEventListener('pointerdown', enableSound, true);
+        removeEventListener('keydown', enableSound, true);
     };
-    const onGesture = (e) => {
-        if (e.type === 'keydown' && ['Escape', 'Enter', 'NumpadEnter', 'Tab'].includes(e.code)) return;
-        if (e.target.closest?.('button, select, input, a')) {   // using the interface: just unlock
-            audio.unlock();
-            autoStarted = true;
-            startHint.classList.remove('show');
-            return;
-        }
-        autoStart();
-    };
-    addEventListener('pointerdown', onGesture, true);
-    addEventListener('keydown', onGesture, true);
+    addEventListener('pointerdown', enableSound, true);
+    addEventListener('keydown', enableSound, true);
     Promise.race([audio.ready, new Promise(r => setTimeout(r, 10000))]).then(async () => {
-        if (autoStarted) return;
+        if (player.playing) return;   // the user already started something
         try {
-            audio.unlock();   // allowed without a gesture on some browsers / returning visitors
-            await Promise.race([audio.ctx.resume(), new Promise(r => setTimeout(r, 400))]);
+            audio.unlock();   // some browsers allow sound right away (e.g. sites you visit often)
+            await Promise.race([audio.ctx.resume(), new Promise(r => setTimeout(r, 300))]);
         } catch (_) { }
-        if (autoStarted) return;
-        if (audio.ctx?.state === 'running') autoStart();
-        else startHint.classList.add('show');
+        player.play(selected());
+        if (!audio.running) startHint.classList.add('show');
     });
 
     document.addEventListener('visibilitychange', () => {

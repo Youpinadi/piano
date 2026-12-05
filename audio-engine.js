@@ -130,6 +130,29 @@ class AudioEngine {
 
     /* ---------------- Audio graph ---------------- */
 
+    /** True once the browser lets us make sound (after a user gesture). */
+    get running() {
+        return !!this.ctx && this.ctx.state === 'running';
+    }
+
+    /**
+     * Continuous song clock (seconds). Before sound is allowed it follows the page
+     * clock, so a song can start visually on its own; once the audio clock runs,
+     * it follows the audio clock (sample-accurate), joined without a jump.
+     */
+    now() {
+        const perf = performance.now() / 1000;
+        const running = this.running;
+        if (running && !this._clockRunning) this._offset = perf - this.ctx.currentTime;
+        this._clockRunning = running;
+        return running ? this.ctx.currentTime + this._offset : perf;
+    }
+
+    /** Song-clock time -> audio-context time. */
+    _ctxTime(when) {
+        return Math.max(when == null ? 0 : when - (this._offset || 0), this.ctx.currentTime);
+    }
+
     /** Must be called from a user gesture handler. */
     unlock() {
         if (!this.ctx) this._build();
@@ -223,7 +246,8 @@ class AudioEngine {
     noteOn(midi, velocity = 0.7, when) {
         this.unlock();
         const ctx = this.ctx;
-        const t = Math.max(when ?? 0, ctx.currentTime);
+        this.now();   // keep the clock offset up to date
+        const t = this._ctxTime(when);
 
         // Re-striking a ringing string: quickly damp the previous sound.
         const old = this.voices.get(midi);
@@ -321,7 +345,8 @@ class AudioEngine {
 
     noteOff(midi, when) {
         if (!this.ctx) return;
-        const t = Math.max(when ?? 0, this.ctx.currentTime);
+        this.now();
+        const t = this._ctxTime(when);
         if (this.sustain) {
             if (this.voices.has(midi)) this.sustained.add(midi);
             return;

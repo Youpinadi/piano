@@ -119,7 +119,7 @@ class MelodyPlayer {
 
         this.index = 0;
         this.cursorBeat = -0.25;   // short lead-in
-        this.cursorTime = null;    // set once the audio clock is running
+        this.cursorTime = null;    // set on the first scheduling pass
         this.sounding = new Map(); // midi -> number of scheduled voices holding it
         this.visual = [];          // { time, on, midi, src, velocity } waiting for display
         this.shown = new Map();    // src -> midi currently lit by the player
@@ -257,11 +257,13 @@ class MelodyPlayer {
 
     _schedule() {
         if (!this.playing) return;
-        const ctx = this.audio.ctx;
-        if (!ctx || ctx.state !== 'running') return;   // wait for the audio clock
-        if (this.cursorTime === null) this.cursorTime = ctx.currentTime + 0.05;
+        // Song clock: keeps running even before the browser allows sound, so the
+        // song plays visually on its own and the sound joins in on the first gesture.
+        const now = this.audio.now();
+        const audible = this.audio.running;
+        if (this.cursorTime === null) this.cursorTime = now + 0.05;
 
-        const horizon = ctx.currentTime + this.LOOKAHEAD;
+        const horizon = now + this.LOOKAHEAD;
         const actions = this.actions;
         while (this.index < actions.length) {
             const a = actions[this.index];
@@ -275,8 +277,10 @@ class MelodyPlayer {
             // (e.g. two violins in unison) don't cut each other off.
             const count = this.sounding.get(a.midi) || 0;
             if (a.on) {
-                this.audio.noteOn(a.midi, a.velocity, t);
-                this.sounding.set(a.midi, count + 1);
+                if (audible) {
+                    this.audio.noteOn(a.midi, a.velocity, t);
+                    this.sounding.set(a.midi, count + 1);
+                }
             } else if (count > 0) {
                 if (count === 1) {
                     this.sounding.delete(a.midi);
@@ -288,7 +292,7 @@ class MelodyPlayer {
             this.visual.push({ ...a, time: t });
         }
         if (this.index >= actions.length && this.visual.length === 0 &&
-            ctx.currentTime > this.cursorTime) {
+            now > this.cursorTime) {
             this.stop();
         }
     }
@@ -296,9 +300,7 @@ class MelodyPlayer {
     /** Called every animation frame: light keys / emit smoke in sync with the sound. */
     update() {
         if (!this.playing) return;
-        const ctx = this.audio.ctx;
-        if (!ctx) return;
-        const now = ctx.currentTime;
+        const now = this.audio.now();
         while (this.visual.length && this.visual[0].time <= now) {
             const a = this.visual.shift();
             if (a.on) {
