@@ -94,6 +94,15 @@
     // Melody player
     const player = new MelodyPlayer(piano, audio);
     if (visualizer) visualizer.player = player;   // fireworks burst on strong beats
+
+    // Left / right arrows: skip 10 seconds back / forward in the song
+    window.addEventListener('keydown', (e) => {
+        if (e.code !== 'ArrowLeft' && e.code !== 'ArrowRight') return;
+        if (['SELECT', 'INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+        if (!player.playing) return;
+        e.preventDefault();
+        player.seek(e.code === 'ArrowRight' ? 10 : -10);
+    });
     const select = document.getElementById('song-select');
     const playBtn = document.getElementById('play-btn');
 

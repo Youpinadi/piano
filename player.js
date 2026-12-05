@@ -313,6 +313,48 @@ class MelodyPlayer {
         }
     }
 
+    /** Beat reached `sec` seconds after beat 0 (inverse of secondsBetween). */
+    beatAtSeconds(sec) {
+        let lo = 0;
+        let hi = this.actions.length ? this.actions[this.actions.length - 1].beat : 0;
+        if (this.secondsBetween(0, hi) <= sec) return hi;
+        for (let k = 0; k < 40; k++) {
+            const mid = (lo + hi) / 2;
+            if (this.secondsBetween(0, mid) < sec) lo = mid; else hi = mid;
+        }
+        return hi;
+    }
+
+    /** Jump forwards (+) or backwards (-) by a number of seconds. */
+    seek(delta) {
+        if (!this.playing || this.cursorTime === null) return;
+        const now = this.audio.now();
+        // Position in the song right now, in seconds from beat 0
+        const head = this.cursorBeat >= 0 ? this.secondsBetween(0, this.cursorBeat) : this.cursorBeat * 60 / this.bpmAt(0);
+        const pos = head - (this.cursorTime - now);
+        const target = Math.max(0, pos + delta);
+        const beat = this.beatAtSeconds(target);
+        const last = this.actions[this.actions.length - 1];
+        if (!last || beat >= last.beat) { this.stop(); return; }
+
+        // Silence what is sounding or already scheduled, clear the keys
+        for (const midi of this.sounding.keys()) this.audio.noteOff(midi);
+        this.sounding.clear();
+        for (const [src, midi] of this.shown) this.piano.release(midi, src, { silent: true });
+        this.shown.clear();
+        this.visual = [];
+
+        // Resume from the first note at or after the target beat
+        let i = 0;
+        while (i < this.actions.length && (this.actions[i].beat < beat - 1e-9 || !this.actions[i].on && this.actions[i].beat <= beat + 1e-9)) i++;
+        this.index = i;
+        this.cursorBeat = beat;
+        this.cursorTime = now + 0.05;
+        this.accentIndex = 0;
+        this.uid++;   // fireworks planned on the old timeline are re-planned
+        this._schedule();
+    }
+
     stop() {
         if (!this.playing) return;
         this.playing = false;
