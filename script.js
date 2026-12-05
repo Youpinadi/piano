@@ -168,6 +168,9 @@
     // the piano is loaded. Browsers forbid sound before a user gesture, so it may
     // start silent (keys, smoke and fireworks only); the first click / tap / key
     // turns the sound on, right where the song is.
+    const startHint = document.getElementById('start-hint');
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    startHint.textContent = coarse ? '🔇 Touche l\'écran pour le son' : '🔇 Clique pour activer le son';
     // On phones the browser only grants sound when the finger is lifted (touchend /
     // pointerup / click), not on touch-down: listen to all of them until it works.
     const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
@@ -175,6 +178,7 @@
         audio.unlock();
         setTimeout(() => {
             if (!audio.running) return;   // not accepted yet: wait for the next gesture
+            startHint.classList.remove('show');
             for (const g of GESTURES) removeEventListener(g, enableSound, true);
         }, 150);
     };
@@ -185,7 +189,8 @@
             audio.unlock();   // some browsers allow sound right away (e.g. sites you visit often)
             await Promise.race([audio.ctx.resume(), new Promise(r => setTimeout(r, 300))]);
         } catch (_) { }
-        player.play(selected());   // no on-screen hint: the sound joins on any interaction
+        player.play(selected());
+        if (!audio.running) startHint.classList.add('show');
     });
 
     document.addEventListener('visibilitychange', () => {
